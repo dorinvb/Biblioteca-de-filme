@@ -98,7 +98,7 @@ function categoryMediaHint(catName) {
     const n = normStr(catName);
     if (/(serial|seriale|serie|tv|televiziune|miniserie|mini serie|episod|episoade)/.test(n)) return 'tv';
     if (/(film|movie|picture|lungmetraj|scurtmetraj|documentar|documentary)/.test(n)) return 'movie';
-    return 'unknown';
+    return 'movie';
 }
 function isMovieOnlyFestival(festKey) {
     const k = (festKey || '').toLowerCase();
