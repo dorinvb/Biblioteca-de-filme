@@ -1,41 +1,49 @@
-/* ═══════════════════════════════════════════════════════
+/* ═══════════════════════════════════════════════════════════════
    BIBLIOTECA DE FILME — style.css
-   ═══════════════════════════════════════════════════════ */
+   ═══════════════════════════════════════════════════════════════ */
 
-/* ─── VARIABILE ─────────────────────────────────────── */
+/* ─── VARIABILE ───────────────────────────────────────────────── */
 :root {
-    --bg:            #121212;
-    --bg-light:      #1a1a1a;
-    --bg-lighter:    #242424;
-    --bg-card:       #1e1e1e;
-    --accent:        #f5c518;
-    --accent-hover:  #ffd700;
-    --accent-dim:    rgba(245, 197, 24, 0.15);
-    --text:          #ffffff;
-    --text-muted:    #a0a0a0;
-    --text-dim:      #666;
-    --border:        #2e2e2e;
+    --bg: #121212;
+    --bg-light: #1a1a1a;
+    --bg-lighter: #242424;
+    --bg-card: #1e1e1e;
+    --accent: #f5c518;
+    --accent-hover: #ffd700;
+    --accent-dim: rgba(245, 197, 24, 0.15);
+    --text: #ffffff;
+    --text-muted: #a0a0a0;
+    --text-dim: #666;
+    --border: #2e2e2e;
     --border-accent: #f5c518;
-    --win-gold:      #f5c518;
-    --rt-red:        #e74c3c;
-    --meta-blue:     #3b82f6;
-    --trakt-red:     #ed1c24;
-    --green:         #27ae60;
-    --overlay-z-film:  2000;
+    --win-gold: #f5c518;
+    --rt-red: #e74c3c;
+    --meta-blue: #3b82f6;
+    --trakt-red: #ed1c24;
+    --green: #27ae60;
+    --overlay-z-film: 2000;
     --overlay-z-actor: 3000;
-    --header-h:      66px;
-    --card-L:        180px;
-    --card-M:        155px;
-    --card-S:        120px;
-    --card-radius:   8px;
-    --row-gap:       12px;
-    --transition:    all 0.25s ease;
+    --header-h: 66px;
+    --card-L: 180px;
+    --card-M: 155px;
+    --card-S: 120px;
+    --card-radius: 8px;
+    --row-gap: 12px;
+    --transition: all 0.25s ease;
 }
 
-/* ─── RESET ─────────────────────────────────────────── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* ─── RESET ───────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
-html { scroll-behavior: smooth; }
+html {
+    scroll-behavior: smooth;
+}
 
 body {
     background: var(--bg);
@@ -46,19 +54,43 @@ body {
     overflow-x: hidden;
 }
 
-img { display: block; max-width: 100%; }
-button { cursor: pointer; font-family: inherit; }
-a { color: var(--accent); text-decoration: none; }
+img {
+    display: block;
+    max-width: 100%;
+}
 
-/* ─── SCROLLBAR ──────────────────────────────────────── */
-::-webkit-scrollbar { width: 6px; height: 4px; }
-::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: #444; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+button {
+    cursor: pointer;
+    font-family: inherit;
+}
 
-/* ══════════════════════════════════════════════════════
+a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+/* ─── SCROLLBAR ───────────────────────────────────────────────── */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 4px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+    background: #444;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+}
+
+/* ═══════════════════════════════════════════════════════════════
    HEADER
-══════════════════════════════════════════════════════ */
+═══════════════════════════════════════════════════════════════ */
 #main-header {
     position: sticky;
     top: 0;
@@ -94,7 +126,10 @@ a { color: var(--accent); text-decoration: none; }
     transition: transform 0.3s;
     flex-shrink: 0;
 }
-.logo-owl:hover { transform: rotate(8deg) scale(1.05); }
+
+.logo-owl:hover {
+    transform: rotate(8deg) scale(1.05);
+}
 
 .home-btn {
     display: flex;
@@ -110,9 +145,21 @@ a { color: var(--accent); text-decoration: none; }
     letter-spacing: 0.5px;
     transition: var(--transition);
 }
-.home-btn i { color: var(--accent); font-size: 13px; transition: color 0.2s; }
-.home-btn:hover { background: var(--accent); color: #000; }
-.home-btn:hover i { color: #000; }
+
+.home-btn i {
+    color: var(--accent);
+    font-size: 13px;
+    transition: color 0.2s;
+}
+
+.home-btn:hover {
+    background: var(--accent);
+    color: #000;
+}
+
+.home-btn:hover i {
+    color: #000;
+}
 
 .header-title {
     font-size: 1.35rem;
@@ -159,15 +206,17 @@ select {
     outline: none;
     transition: var(--transition);
 }
-select:hover, select:focus {
+
+select:hover,
+select:focus {
     background: #252525;
     border-color: var(--accent-hover);
     box-shadow: 0 0 0 2px var(--accent-dim);
 }
 
-/* ══════════════════════════════════════════════════════
+/* ═══════════════════════════════════════════════════════════════
    MAIN VIEWPORT
-══════════════════════════════════════════════════════ */
+═══════════════════════════════════════════════════════════════ */
 #app-viewport {
     min-height: calc(100vh - var(--header-h));
     padding: 28px 24px 60px;
@@ -175,9 +224,9 @@ select:hover, select:focus {
     margin: 0 auto;
 }
 
-/* ══════════════════════════════════════════════════════
-   IDLE VIEW (Ghișeul)
-══════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════
+   IDLE VIEW
+═══════════════════════════════════════════════════════════════ */
 .idle-view {
     display: flex;
     flex-direction: column;
@@ -192,7 +241,7 @@ select:hover, select:focus {
 .idle-icon {
     font-size: 4rem;
     margin-bottom: 20px;
-    filter: drop-shadow(0 0 20px rgba(245,197,24,0.3));
+    filter: drop-shadow(0 0 20px rgba(245, 197, 24, 0.3));
 }
 
 .idle-title {
@@ -200,7 +249,7 @@ select:hover, select:focus {
     font-weight: 900;
     color: var(--accent);
     letter-spacing: 3px;
-    text-shadow: 3px 3px 0 rgba(184,134,11,0.4);
+    text-shadow: 3px 3px 0 rgba(184, 134, 11, 0.4);
     margin-bottom: 12px;
     line-height: 1.1;
 }
@@ -229,15 +278,16 @@ select:hover, select:focus {
     font-size: 12px;
     transition: var(--transition);
 }
+
 .idle-hint-pill:hover {
     border-color: var(--accent);
     color: var(--accent);
     cursor: default;
 }
 
-/* ══════════════════════════════════════════════════════
-   CONTEXT MESSAGE (loading bar)
-══════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════
+   CONTEXT MESSAGE
+═══════════════════════════════════════════════════════════════ */
 .context-msg {
     display: flex;
     align-items: center;
@@ -257,13 +307,22 @@ select:hover, select:focus {
 }
 
 @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.3; transform: scale(0.6); }
+
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.3;
+        transform: scale(0.6);
+    }
 }
 
-/* ══════════════════════════════════════════════════════
-   FESTIVAL ROW (rândul cu scroll orizontal)
-══════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════
+   FESTIVAL ROW
+═══════════════════════════════════════════════════════════════ */
 .festival-row {
     margin-bottom: 44px;
     animation: fadeInUp 0.4s ease-out both;
@@ -279,10 +338,18 @@ select:hover, select:focus {
     width: fit-content;
     padding: 4px 0;
 }
-.row-header:hover .row-title { color: var(--accent-hover); }
-.row-header:hover .row-arrow { transform: translateX(4px); }
 
-.row-emoji { font-size: 1.3rem; }
+.row-header:hover .row-title {
+    color: var(--accent-hover);
+}
+
+.row-header:hover .row-arrow {
+    transform: translateX(4px);
+}
+
+.row-emoji {
+    font-size: 1.3rem;
+}
 
 .row-title {
     font-size: 1.25rem;
@@ -314,52 +381,154 @@ select:hover, select:focus {
     gap: 0;
 }
 
-/* ── Butoane scroll stânga/dreapta ── */
-.scroll-btn {
-    flex: 0 0 32px;
-    width: 32px;
-    height: 80px;
-    background: linear-gradient(135deg, #1e1e1e, #2a2a2a);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    color: var(--accent);
-    font-size: 1.6rem;
-    font-weight: 300;
-    cursor: pointer;
+/* ═══════════════════════════════════════════════════════════════
+   RÂNDURI CU SCROLL ORIZONTAL — stil Trakt.tv
+   Săgeți subțiri, translucide, apare la hover; scroll-snap nativ
+═══════════════════════════════════════════════════════════════ */
+
+/* ── Containerul rândului ── */
+.row-scroll-wrap {
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: center;
-    transition: background 0.2s, border-color 0.2s, transform 0.15s;
-    z-index: 5;
-    flex-shrink: 0;
-    line-height: 1;
-    padding: 0;
-    user-select: none;
+    gap: 0;
 }
-.scroll-btn:hover {
-    background: var(--accent-dim);
-    border-color: var(--accent);
-    transform: scale(1.06);
-}
-.scroll-btn:active { transform: scale(0.96); }
-.scroll-btn-left  { margin-right: 6px; }
-.scroll-btn-right { margin-left:  6px; }
 
+/* ── Rândul de filme (scroll orizontal) ── */
 .row-films {
     display: flex;
     gap: var(--row-gap);
     overflow-x: auto;
+    overflow-y: hidden;
     padding: 6px 0 14px;
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-    scrollbar-color: var(--accent) var(--bg-light);
-}
-.row-films::-webkit-scrollbar       { height: 3px; }
-.row-films::-webkit-scrollbar-track { background: var(--bg); }
-.row-films::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
 
-/* ── Secțiune categorie (Scenariu C) ── */
+    /* Scroll-snap: cardurile se aliniază frumos la margine */
+    scroll-snap-type: x proximity;
+    scroll-padding-left: 4px;
+
+    /* Ascunde scrollbar-ul orizontal (dar scroll-ul rămâne funcțional) */
+    scrollbar-width: none;
+    /* Firefox */
+    -ms-overflow-style: none;
+    /* IE/Edge legacy */
+}
+
+.row-films::-webkit-scrollbar {
+    display: none;
+    /* Chrome / Safari / Edge */
+}
+
+/* Fiecare card se „agață" la începutul rândului la snap */
+.row-films>.movie-card {
+    scroll-snap-align: start;
+}
+
+/* ── Butoane scroll — subțiri, translucide, apar la hover ── */
+.scroll-btn {
+    /* Dimensiuni: înguste, ocupă puțin spațiu */
+    flex: 0 0 26px;
+    width: 26px;
+    height: 90px;
+
+    /* Fără fundal, fără bordură — doar săgeata plutind */
+    background: transparent;
+    border: none;
+    border-radius: 4px;
+
+    /* Săgeata: galbenă, subțire */
+    color: var(--accent);
+    font-size: 1.5rem;
+    font-weight: 200;
+    /* foarte subțire */
+    line-height: 1;
+
+    /* Centrare */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+
+    /* Interacțiune */
+    cursor: pointer;
+    user-select: none;
+    z-index: 5;
+    flex-shrink: 0;
+
+    /* Efect: INVIZIBILE implicit, apar la hover pe rând */
+    opacity: 0;
+    transition: opacity 0.25s ease,
+        background 0.2s ease,
+        color 0.2s ease,
+        transform 0.15s ease;
+}
+
+/* Apare la hover pe ORICE element din rând */
+.row-scroll-wrap:hover .scroll-btn,
+.scroll-btn:focus-visible {
+    opacity: 1;
+}
+
+/* Hover pe săgeată: fundal translucid subtil + mărire ușoară */
+.scroll-btn:hover {
+    background: rgba(245, 197, 24, 0.12);
+    color: var(--accent-hover);
+    transform: scale(1.15);
+}
+
+/* Click: feedback rapid */
+.scroll-btn:active {
+    transform: scale(0.92);
+    background: rgba(245, 197, 24, 0.22);
+}
+
+/* Margini mici față de rând */
+.scroll-btn-left {
+    margin-right: 4px;
+}
+
+.scroll-btn-right {
+    margin-left: 4px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TOUCH-SCREEN (telefon, tabletă): ascunde complet butoanele
+   Utilizatorul glisează cu degetul — săgețile ar fi inutile
+═══════════════════════════════════════════════════════════════ */
+@media (hover: none) and (pointer: coarse) {
+    .scroll-btn {
+        display: none !important;
+    }
+
+    .row-scroll-wrap {
+        /* Fără butoane → rândul ocupă toată lățimea */
+        display: block;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TABLETĂ (mouse + ecran mediu): săgeți și mai discrete
+═══════════════════════════════════════════════════════════════ */
+@media (max-width: 1100px) and (hover: hover) {
+    .scroll-btn {
+        flex: 0 0 22px;
+        width: 22px;
+        height: 76px;
+        font-size: 1.3rem;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   OPȚIONAL: dacă vrei să elimini COMPLET săgețile (fără hover,
+   fără click), decomentează cele 3 linii de mai jos:
+═══════════════════════════════════════════════════════════════ */
+/*
+.scroll-btn { display: none !important; }
+.row-scroll-wrap { display: block; }
+*/
+
+/* ── Secțiune categorie ── */
 .category-section {
     margin-bottom: 36px;
     animation: fadeInUp 0.35s ease-out both;
@@ -382,7 +551,7 @@ select:hover, select:focus {
     position: sticky;
     top: var(--header-h);
     z-index: 900;
-    background: rgba(18,18,18,0.95);
+    background: rgba(18, 18, 18, 0.95);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
     padding: 10px 0 10px;
@@ -391,12 +560,21 @@ select:hover, select:focus {
     align-items: center;
     gap: 10px;
 }
-.fest-sticky-emoji { font-size: 1.5rem; }
-.fest-sticky-name  { font-size: 1.5rem; font-weight: 800; color: var(--accent); letter-spacing: 1.5px; }
 
-/* ══════════════════════════════════════════════════════
+.fest-sticky-emoji {
+    font-size: 1.5rem;
+}
+
+.fest-sticky-name {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: 1.5px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
    MOVIE CARD
-══════════════════════════════════════════════════════ */
+═══════════════════════════════════════════════════════════════ */
 .movie-card {
     flex: 0 0 var(--card-M);
     width: var(--card-M);
@@ -411,13 +589,20 @@ select:hover, select:focus {
     animation: fadeIn 0.3s ease-out both;
 }
 
-.movie-card.size-L { flex: 0 0 var(--card-L); width: var(--card-L); }
-.movie-card.size-S { flex: 0 0 var(--card-S); width: var(--card-S); }
+.movie-card.size-L {
+    flex: 0 0 var(--card-L);
+    width: var(--card-L);
+}
+
+.movie-card.size-S {
+    flex: 0 0 var(--card-S);
+    width: var(--card-S);
+}
 
 .movie-card:hover {
     transform: scale(1.06) translateY(-6px);
     border-color: var(--accent);
-    box-shadow: 0 14px 35px rgba(245, 197, 24, 0.3), 0 4px 12px rgba(0,0,0,0.6);
+    box-shadow: 0 14px 35px rgba(245, 197, 24, 0.3), 0 4px 12px rgba(0, 0, 0, 0.6);
     z-index: 10;
 }
 
@@ -435,9 +620,11 @@ select:hover, select:focus {
     object-fit: cover;
     transition: transform 0.35s ease;
 }
-.movie-card:hover .card-poster img { transform: scale(1.05); }
 
-/* Winner badge */
+.movie-card:hover .card-poster img {
+    transform: scale(1.05);
+}
+
 .winner-badge {
     position: absolute;
     top: 7px;
@@ -453,11 +640,10 @@ select:hover, select:focus {
     white-space: nowrap;
 }
 
-/* Hover overlay */
 .card-hover-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.9) 100%);
+    background: linear-gradient(to bottom, transparent 40%, rgba(0, 0, 0, 0.9) 100%);
     opacity: 0;
     transition: opacity 0.25s;
     display: flex;
@@ -466,24 +652,27 @@ select:hover, select:focus {
     padding: 8px;
     z-index: 2;
 }
-.movie-card:hover .card-hover-overlay { opacity: 1; }
+
+.movie-card:hover .card-hover-overlay {
+    opacity: 1;
+}
 
 .hover-ratings {
     display: flex;
     gap: 5px;
     flex-wrap: wrap;
 }
+
 .hover-rat-item {
     font-size: 9px;
     font-weight: 600;
     padding: 2px 5px;
     border-radius: 3px;
-    background: rgba(0,0,0,0.7);
+    background: rgba(0, 0, 0, 0.7);
     color: var(--accent);
     white-space: nowrap;
 }
 
-/* Card info */
 .card-info {
     padding: 8px 9px 9px;
     background: var(--bg-card);
@@ -502,7 +691,11 @@ select:hover, select:focus {
     margin-bottom: 3px;
     min-height: 32px;
 }
-.size-S .card-title { font-size: 10px; min-height: 28px; }
+
+.size-S .card-title {
+    font-size: 10px;
+    min-height: 28px;
+}
 
 .card-person {
     font-size: 10px;
@@ -522,9 +715,10 @@ select:hover, select:focus {
     color: var(--text-dim);
 }
 
-.card-rating-star { color: var(--accent); }
+.card-rating-star {
+    color: var(--accent);
+}
 
-/* No poster placeholder */
 .card-no-poster {
     width: 100%;
     aspect-ratio: 2/3;
@@ -537,40 +731,66 @@ select:hover, select:focus {
     gap: 8px;
     color: var(--text-dim);
 }
-.card-no-poster i { font-size: 2rem; }
-.card-no-poster span { font-size: 9px; text-align: center; padding: 0 6px; }
 
-/* ══════════════════════════════════════════════════════
+.card-no-poster i {
+    font-size: 2rem;
+}
+
+.card-no-poster span {
+    font-size: 9px;
+    text-align: center;
+    padding: 0 6px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
    SKELETON LOADERS
-══════════════════════════════════════════════════════ */
+═══════════════════════════════════════════════════════════════ */
 @keyframes shimmer {
-    0%   { background-position: -600px 0; }
-    100% { background-position:  600px 0; }
+    0% {
+        background-position: -600px 0;
+    }
+
+    100% {
+        background-position: 600px 0;
+    }
 }
 
 .skeleton-base {
     background: linear-gradient(90deg,
-        var(--bg-lighter) 25%,
-        #2a2a2a 50%,
-        var(--bg-lighter) 75%
-    );
+            var(--bg-lighter) 25%,
+            #2a2a2a 50%,
+            var(--bg-lighter) 75%);
     background-size: 600px 100%;
     animation: shimmer 1.4s ease-in-out infinite;
     border-radius: 4px;
 }
 
-.movie-card.skeleton { pointer-events: none; }
+.movie-card.skeleton {
+    pointer-events: none;
+}
+
 .movie-card.skeleton .card-poster {
     aspect-ratio: 2/3;
     border-radius: var(--card-radius) var(--card-radius) 0 0;
 }
-.movie-card.skeleton .sk-poster { width: 100%; height: 100%; }
-.movie-card.skeleton .sk-line { height: 11px; margin: 5px 8px; }
-.movie-card.skeleton .sk-line.short { width: 60%; }
 
-/* ══════════════════════════════════════════════════════
-   OVERLAY (Film & Actor)
-══════════════════════════════════════════════════════ */
+.movie-card.skeleton .sk-poster {
+    width: 100%;
+    height: 100%;
+}
+
+.movie-card.skeleton .sk-line {
+    height: 11px;
+    margin: 5px 8px;
+}
+
+.movie-card.skeleton .sk-line.short {
+    width: 60%;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   OVERLAY
+═══════════════════════════════════════════════════════════════ */
 .overlay {
     position: fixed;
     inset: 0;
@@ -586,8 +806,13 @@ select:hover, select:focus {
 }
 
 @keyframes overlayIn {
-    from { opacity: 0; }
-    to   { opacity: 1; }
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
 .overlay-content {
@@ -597,7 +822,6 @@ select:hover, select:focus {
     position: relative;
 }
 
-/* ── Backdrop fullscreen ── */
 .overlay-backdrop {
     width: 100%;
     height: 380px;
@@ -618,13 +842,11 @@ select:hover, select:focus {
     position: absolute;
     inset: 0;
     background: linear-gradient(to bottom,
-        rgba(8,8,8,0.2) 0%,
-        rgba(8,8,8,0.7) 60%,
-        rgba(8,8,8,1)   100%
-    );
+            rgba(8, 8, 8, 0.2) 0%,
+            rgba(8, 8, 8, 0.7) 60%,
+            rgba(8, 8, 8, 1) 100%);
 }
 
-/* ── Overlay close buttons ── */
 .overlay-close-bar {
     position: absolute;
     top: 16px;
@@ -648,7 +870,11 @@ select:hover, select:focus {
     justify-content: center;
     transition: transform 0.2s, background 0.2s;
 }
-.btn-close-overlay:hover { transform: scale(1.1); background: var(--accent-hover); }
+
+.btn-close-overlay:hover {
+    transform: scale(1.1);
+    background: var(--accent-hover);
+}
 
 .btn-home-overlay {
     display: flex;
@@ -664,11 +890,20 @@ select:hover, select:focus {
     font-weight: 600;
     transition: var(--transition);
 }
-.btn-home-overlay i { color: var(--accent); }
-.btn-home-overlay:hover { background: var(--accent); color: #000; }
-.btn-home-overlay:hover i { color: #000; }
 
-/* ── Film header block ── */
+.btn-home-overlay i {
+    color: var(--accent);
+}
+
+.btn-home-overlay:hover {
+    background: var(--accent);
+    color: #000;
+}
+
+.btn-home-overlay:hover i {
+    color: #000;
+}
+
 .film-header-block {
     display: flex;
     gap: 28px;
@@ -689,7 +924,7 @@ select:hover, select:focus {
     object-fit: cover;
     border-radius: 10px;
     border: 2px solid var(--accent);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
 }
 
 .film-meta-wrap {
@@ -698,7 +933,6 @@ select:hover, select:focus {
     min-width: 0;
 }
 
-/* Fanart logo / title */
 .film-logo-fanart {
     max-height: 70px;
     max-width: 380px;
@@ -738,7 +972,6 @@ select:hover, select:focus {
     color: var(--text-muted);
 }
 
-/* ── Ratings widget ── */
 .ratings-row {
     display: flex;
     flex-wrap: wrap;
@@ -757,7 +990,10 @@ select:hover, select:focus {
     min-width: 70px;
     transition: var(--transition);
 }
-.rating-badge:hover { border-color: var(--accent); }
+
+.rating-badge:hover {
+    border-color: var(--accent);
+}
 
 .rb-source {
     font-size: 9px;
@@ -767,24 +1003,39 @@ select:hover, select:focus {
     color: var(--text-dim);
     margin-bottom: 3px;
 }
+
 .rb-value {
     font-size: 1.3rem;
     font-weight: 800;
     line-height: 1;
 }
+
 .rb-sub {
     font-size: 9px;
     color: var(--text-dim);
     margin-top: 1px;
 }
 
-.rating-badge.tmdb  .rb-value { color: #01b4e4; }
-.rating-badge.imdb  .rb-value { color: var(--accent); }
-.rating-badge.rt    .rb-value { color: var(--rt-red); }
-.rating-badge.meta  .rb-value { color: var(--meta-blue); }
-.rating-badge.trakt .rb-value { color: var(--trakt-red); }
+.rating-badge.tmdb .rb-value {
+    color: #01b4e4;
+}
 
-/* ── Film body ── */
+.rating-badge.imdb .rb-value {
+    color: var(--accent);
+}
+
+.rating-badge.rt .rb-value {
+    color: var(--rt-red);
+}
+
+.rating-badge.meta .rb-value {
+    color: var(--meta-blue);
+}
+
+.rating-badge.trakt .rb-value {
+    color: var(--trakt-red);
+}
+
 .film-body {
     padding: 28px 28px 0;
 }
@@ -807,9 +1058,11 @@ select:hover, select:focus {
     margin-bottom: 20px;
     transition: color 0.2s;
 }
-.read-more-btn:hover { color: var(--accent-hover); }
 
-/* ── Nominalizări proprii ── */
+.read-more-btn:hover {
+    color: var(--accent-hover);
+}
+
 .own-noms-block {
     background: var(--bg-light);
     border: 1px solid var(--border);
@@ -829,6 +1082,7 @@ select:hover, select:focus {
     align-items: center;
     gap: 8px;
 }
+
 .section-title::after {
     content: '';
     flex: 1;
@@ -845,10 +1099,25 @@ select:hover, select:focus {
     font-size: 12.5px;
     color: var(--text-muted);
 }
-.nom-row:last-child { border-bottom: none; }
-.nom-row.nom-winner { color: var(--text); }
-.nom-row .nom-fest  { font-weight: 700; color: var(--text); white-space: nowrap; }
-.nom-row .nom-cat   { flex: 1; }
+
+.nom-row:last-child {
+    border-bottom: none;
+}
+
+.nom-row.nom-winner {
+    color: var(--text);
+}
+
+.nom-row .nom-fest {
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+}
+
+.nom-row .nom-cat {
+    flex: 1;
+}
+
 .nom-row .nom-win-badge {
     font-size: 9px;
     background: var(--accent);
@@ -859,7 +1128,6 @@ select:hover, select:focus {
     white-space: nowrap;
 }
 
-/* ── Trailer box ── */
 .trailer-wrap {
     margin-bottom: 32px;
 }
@@ -876,10 +1144,11 @@ select:hover, select:focus {
     transition: var(--transition);
     max-width: 360px;
 }
+
 .trailer-box:hover {
     border-color: #ff0000;
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(255,0,0,0.25);
+    box-shadow: 0 8px 20px rgba(255, 0, 0, 0.25);
 }
 
 .trailer-thumb-wrap {
@@ -890,12 +1159,14 @@ select:hover, select:focus {
     overflow: hidden;
     background: #000;
 }
+
 .trailer-thumb-wrap img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     opacity: 0.8;
 }
+
 .trailer-play-icon {
     position: absolute;
     inset: 0;
@@ -903,27 +1174,29 @@ select:hover, select:focus {
     align-items: center;
     justify-content: center;
 }
+
 .trailer-play-icon i {
     font-size: 2.2rem;
     color: white;
-    filter: drop-shadow(0 0 8px rgba(0,0,0,0.8));
+    filter: drop-shadow(0 0 8px rgba(0, 0, 0, 0.8));
 }
 
 .trailer-label {
     padding-right: 14px;
 }
+
 .trailer-label p {
     font-size: 13px;
     font-weight: 700;
     color: var(--text);
     margin-bottom: 3px;
 }
+
 .trailer-label span {
     font-size: 10px;
     color: var(--text-dim);
 }
 
-/* ── Lista de videoclipuri (max 3 trailere + max 3 scene) ── */
 .videos-list {
     display: flex;
     gap: 12px;
@@ -932,13 +1205,13 @@ select:hover, select:focus {
     scrollbar-width: thin;
     scrollbar-color: var(--accent) transparent;
 }
+
 .videos-list .trailer-box {
     flex-shrink: 0;
     min-width: 260px;
     max-width: 320px;
 }
 
-/* ── Galerie imagini ── */
 .gallery-scroll {
     display: flex;
     gap: 10px;
@@ -948,8 +1221,14 @@ select:hover, select:focus {
     scrollbar-width: thin;
     scrollbar-color: var(--accent) var(--bg);
 }
-.gallery-scroll::-webkit-scrollbar { height: 3px; }
-.gallery-scroll::-webkit-scrollbar-thumb { background: var(--accent); }
+
+.gallery-scroll::-webkit-scrollbar {
+    height: 3px;
+}
+
+.gallery-scroll::-webkit-scrollbar-thumb {
+    background: var(--accent);
+}
 
 .gallery-img {
     flex: 0 0 auto;
@@ -959,9 +1238,12 @@ select:hover, select:focus {
     transition: transform 0.2s, opacity 0.2s;
     object-fit: cover;
 }
-.gallery-img:hover { transform: scale(1.04); opacity: 0.9; }
 
-/* ── Cast grid ── */
+.gallery-img:hover {
+    transform: scale(1.04);
+    opacity: 0.9;
+}
+
 .cast-scroll {
     display: flex;
     gap: 12px;
@@ -971,8 +1253,14 @@ select:hover, select:focus {
     scrollbar-width: thin;
     scrollbar-color: var(--accent) var(--bg);
 }
-.cast-scroll::-webkit-scrollbar { height: 3px; }
-.cast-scroll::-webkit-scrollbar-thumb { background: var(--accent); }
+
+.cast-scroll::-webkit-scrollbar {
+    height: 3px;
+}
+
+.cast-scroll::-webkit-scrollbar-thumb {
+    background: var(--accent);
+}
 
 .actor-card {
     flex: 0 0 100px;
@@ -980,7 +1268,10 @@ select:hover, select:focus {
     transition: transform 0.2s;
     text-align: center;
 }
-.actor-card:hover { transform: translateY(-4px); }
+
+.actor-card:hover {
+    transform: translateY(-4px);
+}
 
 .actor-card img,
 .actor-no-photo {
@@ -998,8 +1289,11 @@ select:hover, select:focus {
     color: var(--text-dim);
     font-size: 1.8rem;
 }
+
 .actor-card:hover img,
-.actor-card:hover .actor-no-photo { border-color: var(--accent); }
+.actor-card:hover .actor-no-photo {
+    border-color: var(--accent);
+}
 
 .actor-card .actor-name {
     font-size: 11px;
@@ -1012,6 +1306,7 @@ select:hover, select:focus {
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
+
 .actor-card .actor-char {
     font-size: 9px;
     color: var(--text-dim);
@@ -1021,7 +1316,6 @@ select:hover, select:focus {
     margin-top: 2px;
 }
 
-/* ── Similar films scroll ── */
 .similar-scroll {
     display: flex;
     gap: 10px;
@@ -1031,8 +1325,14 @@ select:hover, select:focus {
     scrollbar-width: thin;
     scrollbar-color: var(--accent) var(--bg);
 }
-.similar-scroll::-webkit-scrollbar { height: 3px; }
-.similar-scroll::-webkit-scrollbar-thumb { background: var(--accent); }
+
+.similar-scroll::-webkit-scrollbar {
+    height: 3px;
+}
+
+.similar-scroll::-webkit-scrollbar-thumb {
+    background: var(--accent);
+}
 
 .similar-card {
     flex: 0 0 100px;
@@ -1040,7 +1340,11 @@ select:hover, select:focus {
     text-align: center;
     transition: transform 0.2s;
 }
-.similar-card:hover { transform: translateY(-3px); }
+
+.similar-card:hover {
+    transform: translateY(-3px);
+}
+
 .similar-card img {
     width: 100px;
     height: 150px;
@@ -1049,7 +1353,11 @@ select:hover, select:focus {
     border: 1px solid var(--border);
     transition: border-color 0.2s;
 }
-.similar-card:hover img { border-color: var(--accent); }
+
+.similar-card:hover img {
+    border-color: var(--accent);
+}
+
 .similar-card p {
     font-size: 10px;
     color: var(--text-muted);
@@ -1059,9 +1367,9 @@ select:hover, select:focus {
     white-space: nowrap;
 }
 
-/* ══════════════════════════════════════════════════════
-   ACTOR OVERLAY SPECIFIC
-══════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════
+   ACTOR OVERLAY
+═══════════════════════════════════════════════════════════════ */
 .actor-header-block {
     display: flex;
     gap: 28px;
@@ -1072,6 +1380,7 @@ select:hover, select:focus {
 .actor-photo-wrap {
     flex: 0 0 200px;
 }
+
 .actor-photo-wrap img,
 .actor-photo-placeholder {
     width: 200px;
@@ -1079,7 +1388,7 @@ select:hover, select:focus {
     object-fit: cover;
     border-radius: 10px;
     border: 2px solid var(--accent);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
     background: var(--bg-lighter);
     display: flex;
     align-items: center;
@@ -1114,7 +1423,11 @@ select:hover, select:focus {
     align-items: center;
     gap: 8px;
 }
-.actor-fact i { color: var(--accent); width: 14px; }
+
+.actor-fact i {
+    color: var(--accent);
+    width: 14px;
+}
 
 .actor-bio-text {
     font-size: 13.5px;
@@ -1123,7 +1436,6 @@ select:hover, select:focus {
     max-width: 700px;
 }
 
-/* ── Filmografie ── */
 .filmography-section {
     padding: 28px 28px 0;
 }
@@ -1137,8 +1449,14 @@ select:hover, select:focus {
     scrollbar-width: thin;
     scrollbar-color: var(--accent) var(--bg);
 }
-.filmography-scroll::-webkit-scrollbar { height: 3px; }
-.filmography-scroll::-webkit-scrollbar-thumb { background: var(--accent); }
+
+.filmography-scroll::-webkit-scrollbar {
+    height: 3px;
+}
+
+.filmography-scroll::-webkit-scrollbar-thumb {
+    background: var(--accent);
+}
 
 .filmo-card {
     flex: 0 0 100px;
@@ -1146,7 +1464,11 @@ select:hover, select:focus {
     text-align: center;
     transition: transform 0.2s;
 }
-.filmo-card:hover { transform: translateY(-3px); }
+
+.filmo-card:hover {
+    transform: translateY(-3px);
+}
+
 .filmo-card img,
 .filmo-no-poster {
     width: 100px;
@@ -1162,7 +1484,11 @@ select:hover, select:focus {
     color: var(--text-dim);
     font-size: 1.5rem;
 }
-.filmo-card:hover img { border-color: var(--accent); }
+
+.filmo-card:hover img {
+    border-color: var(--accent);
+}
+
 .filmo-card p {
     font-size: 10px;
     color: var(--text-muted);
@@ -1171,14 +1497,12 @@ select:hover, select:focus {
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
 .filmo-card span {
     font-size: 9px;
     color: var(--text-dim);
 }
 
-/* ══════════════════════════════════════════════════════
-   AWARDS INFO BLOCK (film details side info)
-══════════════════════════════════════════════════════ */
 .awards-text {
     font-size: 12px;
     color: var(--text-muted);
@@ -1191,17 +1515,31 @@ select:hover, select:focus {
     font-style: italic;
 }
 
-/* ══════════════════════════════════════════════════════
+/* ═══════════════════════════════════════════════════════════════
    UTILITIES
-══════════════════════════════════════════════════════ */
+═══════════════════════════════════════════════════════════════ */
 @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to   { opacity: 1; transform: translateY(0);   }
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 @keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(24px); }
-    to   { opacity: 1; transform: translateY(0);    }
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .divider {
@@ -1219,51 +1557,153 @@ select:hover, select:focus {
     padding: 8px 0;
 }
 
-/* ══════════════════════════════════════════════════════
-   RESPONSIVE
-══════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════
+   RESPONSIVE — ÎMBUNĂTĂȚIT PENTRU BUTOANE SCROLL
+═══════════════════════════════════════════════════════════════ */
 @media (max-width: 1100px) {
-    :root { --card-L: 160px; --card-M: 140px; --card-S: 108px; }
+    :root {
+        --card-L: 160px;
+        --card-M: 140px;
+        --card-S: 108px;
+    }
+
+    /* Butoanele de scroll devin mai mici pe tabletă */
+    .scroll-btn {
+        flex: 0 0 26px;
+        width: 26px;
+        height: 66px;
+        font-size: 1.3rem;
+    }
+
+    .scroll-btn-left {
+        margin-right: 4px;
+    }
+
+    .scroll-btn-right {
+        margin-left: 4px;
+    }
 }
 
 @media (max-width: 900px) {
-    :root { --card-L: 140px; --card-M: 125px; --card-S: 95px; }
-    .film-header-block, .actor-header-block { flex-direction: column; align-items: center; text-align: center; }
-    .film-poster-wrap img, .actor-photo-wrap img { width: 160px; }
-    .film-title-text { font-size: 1.6rem; }
-    .film-tags, .ratings-row { justify-content: center; }
-    .film-overview { text-align: left; }
-    .overlay-backdrop { height: 280px; }
-    .film-header-block { margin-top: -80px; }
+    :root {
+        --card-L: 140px;
+        --card-M: 125px;
+        --card-S: 95px;
+    }
+
+    .film-header-block,
+    .actor-header-block {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .film-poster-wrap img,
+    .actor-photo-wrap img {
+        width: 160px;
+    }
+
+    .film-title-text {
+        font-size: 1.6rem;
+    }
+
+    .film-tags,
+    .ratings-row {
+        justify-content: center;
+    }
+
+    .film-overview {
+        text-align: left;
+    }
+
+    .overlay-backdrop {
+        height: 280px;
+    }
+
+    .film-header-block {
+        margin-top: -80px;
+    }
 }
 
 @media (max-width: 650px) {
-    :root { --card-L: 118px; --card-M: 105px; --card-S: 82px; --row-gap: 8px; }
-    #main-header { flex-wrap: wrap; height: auto; padding: 8px 14px; gap: 8px; }
-    .header-title { font-size: 1rem; letter-spacing: 1px; }
-    .header-left, .header-right { flex: none; width: 100%; }
-    .header-right { justify-content: center; gap: 10px; }
-    .dropdown-group { min-width: 120px; }
-    #app-viewport { padding: 16px 12px 40px; }
-    .film-body, .filmography-section { padding: 16px 14px 0; }
-    .film-header-block { padding: 0 14px; }
-    .actor-header-block { padding: 60px 14px 0; }
-    .overlay-backdrop { height: 200px; }
+    :root {
+        --card-L: 118px;
+        --card-M: 105px;
+        --card-S: 82px;
+        --row-gap: 8px;
+    }
+
+    #main-header {
+        flex-wrap: wrap;
+        height: auto;
+        padding: 8px 14px;
+        gap: 8px;
+    }
+
+    .header-title {
+        font-size: 1rem;
+        letter-spacing: 1px;
+    }
+
+    .header-left,
+    .header-right {
+        flex: none;
+        width: 100%;
+    }
+
+    .header-right {
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .dropdown-group {
+        min-width: 120px;
+    }
+
+    #app-viewport {
+        padding: 16px 12px 40px;
+    }
+
+    .film-body,
+    .filmography-section {
+        padding: 16px 14px 0;
+    }
+
+    .film-header-block {
+        padding: 0 14px;
+    }
+
+    .actor-header-block {
+        padding: 60px 14px 0;
+    }
+
+    .overlay-backdrop {
+        height: 200px;
+    }
+
+    /* ─── ASCUNDE BUTOANELE DE SCROLL PE MOBIL ──────────────────
+       Pe telefon utilizatorul glisează cu degetul; butoanele
+       sunt inutile și aglomerate. Le scoatem complet din flux. */
+    .scroll-btn {
+        display: none !important;
+    }
+
+    /* Opțional: micșorează spațiul dintre carduri */
+    .row-films {
+        gap: 8px;
+    }
 }
 
-}
-
-/* ══════════════════════════════════════════════════════
-   SCROLLBAR CUSTOM — track subțire + bulină drag
-   Scrollbar-ul nativ e ascuns via JS (initCustomScrollbar)
-══════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════
+   SCROLLBAR CUSTOM
+═══════════════════════════════════════════════════════════════ */
 #custom-scrollbar-track {
     position: fixed;
     right: 0;
     top: 54px;
     bottom: 8px;
-    width: 14px;      /* lat cât bulina de 14px */
-    background: rgba(255,255,255,0.04);
+    width: 14px;
+    background: rgba(255, 255, 255, 0.04);
     border-radius: 0 0 0 3px;
     z-index: 950;
     transition: opacity 0.3s, background 0.2s;
@@ -1272,13 +1712,13 @@ select:hover, select:focus {
 }
 
 #custom-scrollbar-track:hover {
-    background: rgba(255,255,255,0.07);
+    background: rgba(255, 255, 255, 0.07);
 }
 
 #custom-scrollbar-thumb {
     position: absolute;
     left: 0;
-    top: 0;           /* JS setează top dinamic */
+    top: 0;
     width: 6px;
     min-height: 40px;
     background: var(--accent, #f5c518);
@@ -1297,7 +1737,7 @@ select:hover, select:focus {
     height: 14px;
     background: var(--accent, #f5c518);
     border-radius: 50%;
-    box-shadow: 0 0 7px rgba(245,197,24,0.7);
+    box-shadow: 0 0 7px rgba(245, 197, 24, 0.7);
     transition: width 0.15s, height 0.15s, box-shadow 0.15s;
     pointer-events: none;
 }
@@ -1306,7 +1746,7 @@ select:hover, select:focus {
 #custom-scrollbar-thumb:hover::after {
     width: 18px;
     height: 18px;
-    box-shadow: 0 0 12px rgba(245,197,24,0.9);
+    box-shadow: 0 0 12px rgba(245, 197, 24, 0.9);
 }
 
 #custom-scrollbar-track:hover #custom-scrollbar-thumb,
@@ -1319,7 +1759,8 @@ select:hover, select:focus {
     width: 10px;
 }
 
-/* Pe mobile scrollbar-ul nativ rămâne (nu-l ascundem) */
 @media (max-width: 700px) {
-    #custom-scrollbar-track { display: none; }
+    #custom-scrollbar-track {
+        display: none;
+    }
 }
