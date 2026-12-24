@@ -1,8 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════
    BIBLIOTECA DE FILME — style.css
-   ═══════════════════════════════════════════════════════════════ */
+═══════════════════════════════════════════════════════════════ */
 
-/* ─── VARIABILE ───────────────────────────────────────────────── */
 :root {
     --bg: #121212;
     --bg-light: #1a1a1a;
@@ -32,7 +31,6 @@
     --transition: all 0.25s ease;
 }
 
-/* ─── RESET ───────────────────────────────────────────────────── */
 *,
 *::before,
 *::after {
@@ -69,7 +67,6 @@ a {
     text-decoration: none;
 }
 
-/* ─── SCROLLBAR ───────────────────────────────────────────────── */
 ::-webkit-scrollbar {
     width: 6px;
     height: 4px;
@@ -88,9 +85,6 @@ a {
     background: var(--accent);
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   HEADER
-═══════════════════════════════════════════════════════════════ */
 #main-header {
     position: sticky;
     top: 0;
@@ -214,9 +208,6 @@ select:focus {
     box-shadow: 0 0 0 2px var(--accent-dim);
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   MAIN VIEWPORT
-═══════════════════════════════════════════════════════════════ */
 #app-viewport {
     min-height: calc(100vh - var(--header-h));
     padding: 28px 24px 60px;
@@ -224,9 +215,6 @@ select:focus {
     margin: 0 auto;
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   IDLE VIEW
-═══════════════════════════════════════════════════════════════ */
 .idle-view {
     display: flex;
     flex-direction: column;
@@ -285,9 +273,6 @@ select:focus {
     cursor: default;
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   CONTEXT MESSAGE
-═══════════════════════════════════════════════════════════════ */
 .context-msg {
     display: flex;
     align-items: center;
@@ -320,9 +305,6 @@ select:focus {
     }
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   FESTIVAL ROW
-═══════════════════════════════════════════════════════════════ */
 .festival-row {
     margin-bottom: 44px;
     animation: fadeInUp 0.4s ease-out both;
@@ -345,10 +327,6 @@ select:focus {
 
 .row-header:hover .row-arrow {
     transform: translateX(4px);
-}
-
-.row-emoji {
-    font-size: 1.3rem;
 }
 
 .row-title {
@@ -374,19 +352,9 @@ select:focus {
     transition: transform 0.2s;
 }
 
-.row-scroll-wrap {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 0;
-}
-
 /* ═══════════════════════════════════════════════════════════════
    RÂNDURI CU SCROLL ORIZONTAL — stil Trakt.tv
-   Săgeți subțiri, translucide, apare la hover; scroll-snap nativ
 ═══════════════════════════════════════════════════════════════ */
-
-/* ── Containerul rândului ── */
 .row-scroll-wrap {
     position: relative;
     display: flex;
@@ -394,7 +362,6 @@ select:focus {
     gap: 0;
 }
 
-/* ── Rândul de filme (scroll orizontal) ── */
 .row-films {
     display: flex;
     gap: var(--row-gap);
@@ -403,87 +370,59 @@ select:focus {
     padding: 6px 0 14px;
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
-
-    /* Scroll-snap: cardurile se aliniază frumos la margine */
     scroll-snap-type: x proximity;
     scroll-padding-left: 4px;
-
-    /* Ascunde scrollbar-ul orizontal (dar scroll-ul rămâne funcțional) */
     scrollbar-width: none;
-    /* Firefox */
     -ms-overflow-style: none;
-    /* IE/Edge legacy */
 }
 
 .row-films::-webkit-scrollbar {
     display: none;
-    /* Chrome / Safari / Edge */
 }
 
-/* Fiecare card se „agață" la începutul rândului la snap */
 .row-films>.movie-card {
     scroll-snap-align: start;
 }
 
-/* ── Butoane scroll — subțiri, translucide, apar la hover ── */
 .scroll-btn {
-    /* Dimensiuni: înguste, ocupă puțin spațiu */
     flex: 0 0 26px;
     width: 26px;
     height: 90px;
-
-    /* Fără fundal, fără bordură — doar săgeata plutind */
     background: transparent;
     border: none;
     border-radius: 4px;
-
-    /* Săgeata: galbenă, subțire */
     color: var(--accent);
     font-size: 1.5rem;
     font-weight: 200;
-    /* foarte subțire */
     line-height: 1;
-
-    /* Centrare */
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0;
-
-    /* Interacțiune */
     cursor: pointer;
     user-select: none;
     z-index: 5;
     flex-shrink: 0;
-
-    /* Efect: INVIZIBILE implicit, apar la hover pe rând */
     opacity: 0;
-    transition: opacity 0.25s ease,
-        background 0.2s ease,
-        color 0.2s ease,
-        transform 0.15s ease;
+    transition: opacity 0.25s ease, background 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
 
-/* Apare la hover pe ORICE element din rând */
 .row-scroll-wrap:hover .scroll-btn,
 .scroll-btn:focus-visible {
     opacity: 1;
 }
 
-/* Hover pe săgeată: fundal translucid subtil + mărire ușoară */
 .scroll-btn:hover {
     background: rgba(245, 197, 24, 0.12);
     color: var(--accent-hover);
     transform: scale(1.15);
 }
 
-/* Click: feedback rapid */
 .scroll-btn:active {
     transform: scale(0.92);
     background: rgba(245, 197, 24, 0.22);
 }
 
-/* Margini mici față de rând */
 .scroll-btn-left {
     margin-right: 4px;
 }
@@ -492,24 +431,16 @@ select:focus {
     margin-left: 4px;
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   TOUCH-SCREEN (telefon, tabletă): ascunde complet butoanele
-   Utilizatorul glisează cu degetul — săgețile ar fi inutile
-═══════════════════════════════════════════════════════════════ */
 @media (hover: none) and (pointer: coarse) {
     .scroll-btn {
         display: none !important;
     }
 
     .row-scroll-wrap {
-        /* Fără butoane → rândul ocupă toată lățimea */
         display: block;
     }
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   TABLETĂ (mouse + ecran mediu): săgeți și mai discrete
-═══════════════════════════════════════════════════════════════ */
 @media (max-width: 1100px) and (hover: hover) {
     .scroll-btn {
         flex: 0 0 22px;
@@ -519,16 +450,6 @@ select:focus {
     }
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   OPȚIONAL: dacă vrei să elimini COMPLET săgețile (fără hover,
-   fără click), decomentează cele 3 linii de mai jos:
-═══════════════════════════════════════════════════════════════ */
-/*
-.scroll-btn { display: none !important; }
-.row-scroll-wrap { display: block; }
-*/
-
-/* ── Secțiune categorie ── */
 .category-section {
     margin-bottom: 36px;
     animation: fadeInUp 0.35s ease-out both;
@@ -546,7 +467,6 @@ select:focus {
     line-height: 1.4;
 }
 
-/* ── Sub-header festival (Scenariu C) ── */
 .fest-sticky-header {
     position: sticky;
     top: var(--header-h);
@@ -572,9 +492,6 @@ select:focus {
     letter-spacing: 1.5px;
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   MOVIE CARD
-═══════════════════════════════════════════════════════════════ */
 .movie-card {
     flex: 0 0 var(--card-M);
     width: var(--card-M);
@@ -742,9 +659,6 @@ select:focus {
     padding: 0 6px;
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   SKELETON LOADERS
-═══════════════════════════════════════════════════════════════ */
 @keyframes shimmer {
     0% {
         background-position: -600px 0;
@@ -756,10 +670,7 @@ select:focus {
 }
 
 .skeleton-base {
-    background: linear-gradient(90deg,
-            var(--bg-lighter) 25%,
-            #2a2a2a 50%,
-            var(--bg-lighter) 75%);
+    background: linear-gradient(90deg, var(--bg-lighter) 25%, #2a2a2a 50%, var(--bg-lighter) 75%);
     background-size: 600px 100%;
     animation: shimmer 1.4s ease-in-out infinite;
     border-radius: 4px;
@@ -788,9 +699,6 @@ select:focus {
     width: 60%;
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   OVERLAY
-═══════════════════════════════════════════════════════════════ */
 .overlay {
     position: fixed;
     inset: 0;
@@ -841,10 +749,7 @@ select:focus {
 .backdrop-gradient {
     position: absolute;
     inset: 0;
-    background: linear-gradient(to bottom,
-            rgba(8, 8, 8, 0.2) 0%,
-            rgba(8, 8, 8, 0.7) 60%,
-            rgba(8, 8, 8, 1) 100%);
+    background: linear-gradient(to bottom, rgba(8, 8, 8, 0.2) 0%, rgba(8, 8, 8, 0.7) 60%, rgba(8, 8, 8, 1) 100%);
 }
 
 .overlay-close-bar {
@@ -1367,9 +1272,6 @@ select:focus {
     white-space: nowrap;
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   ACTOR OVERLAY
-═══════════════════════════════════════════════════════════════ */
 .actor-header-block {
     display: flex;
     gap: 28px;
@@ -1515,9 +1417,6 @@ select:focus {
     font-style: italic;
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   UTILITIES
-═══════════════════════════════════════════════════════════════ */
 @keyframes fadeIn {
     from {
         opacity: 0;
@@ -1557,30 +1456,11 @@ select:focus {
     padding: 8px 0;
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   RESPONSIVE — ÎMBUNĂTĂȚIT PENTRU BUTOANE SCROLL
-═══════════════════════════════════════════════════════════════ */
 @media (max-width: 1100px) {
     :root {
         --card-L: 160px;
         --card-M: 140px;
         --card-S: 108px;
-    }
-
-    /* Butoanele de scroll devin mai mici pe tabletă */
-    .scroll-btn {
-        flex: 0 0 26px;
-        width: 26px;
-        height: 66px;
-        font-size: 1.3rem;
-    }
-
-    .scroll-btn-left {
-        margin-right: 4px;
-    }
-
-    .scroll-btn-right {
-        margin-left: 4px;
     }
 }
 
@@ -1681,22 +1561,11 @@ select:focus {
         height: 200px;
     }
 
-    /* ─── ASCUNDE BUTOANELE DE SCROLL PE MOBIL ──────────────────
-       Pe telefon utilizatorul glisează cu degetul; butoanele
-       sunt inutile și aglomerate. Le scoatem complet din flux. */
-    .scroll-btn {
-        display: none !important;
-    }
-
-    /* Opțional: micșorează spațiul dintre carduri */
     .row-films {
         gap: 8px;
     }
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   SCROLLBAR CUSTOM
-═══════════════════════════════════════════════════════════════ */
 #custom-scrollbar-track {
     position: fixed;
     right: 0;

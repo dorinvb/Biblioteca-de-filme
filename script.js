@@ -1,5 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════
-   BIBLIOTECA DE FILME — script.js  v3.1
+   BIBLIOTECA DE FILME — script.js  v3.2
+   + lazy-load cache media_<id%20>.js & people_<id%20>.js
+   + preferă română (overview/biografie), fallback engleză
+   + persoana clickabilă dacă are person_id
 ═══════════════════════════════════════════════════════════════ */
 
 const TMDB_KEY        = 'eb1741142d9a3b9ecbfacde1aa253a51';
@@ -9,6 +12,7 @@ const TRAKT_CLIENT_ID = 'b7fd8e8388b44117c6491e8885de600f30c1051af0dc4fb4727169e
 
 const TMDB_BASE = 'https://api.themoviedb.org/3';
 const IMG_BASE  = 'https://image.tmdb.org/t/p/';
+const NUM_CHUNKS = 20;
 
 const tmdbCache         = new Map();
 const omdbCache         = new Map();
@@ -68,6 +72,35 @@ async function cachedFetch(url, cacheMap, options = {}) {
         : await rawFetchJsonWithRetry(url, options);
     if (data) cacheMap.set(url, data);
     return data;
+}
+
+/* ─── Lazy-load chunk cache-uri (funcționează și pe file://) ── */
+const loadedCacheScripts = new Set();
+
+function loadScriptOnce(src) {
+    if (loadedCacheScripts.has(src)) return Promise.resolve();
+    loadedCacheScripts.add(src);
+    return new Promise((resolve) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = () => resolve();
+        s.onerror = () => resolve(); // dacă lipsește, continuăm cu fallback live
+        document.body.appendChild(s);
+    });
+}
+
+async function ensureMediaChunk(id) {
+    if (!id) return;
+    const numId = Number(id);
+    const chunk = isNaN(numId) ? 0 : Math.abs(numId) % NUM_CHUNKS;
+    await loadScriptOnce(`database/cache/media_${chunk}.js`);
+}
+
+async function ensurePeopleChunk(id) {
+    if (!id) return;
+    const numId = Number(id);
+    const chunk = isNaN(numId) ? 0 : Math.abs(numId) % NUM_CHUNKS;
+    await loadScriptOnce(`database/cache/people_${chunk}.js`);
 }
 
 let appState = {
@@ -245,28 +278,32 @@ function renderIdleView() {
         </div>`;
 }
 
-/* ─── SMART MATCH ──────────────────────────────────────────── */
+/* ─── SMART MATCH (folosește enrich-ul dacă există) ─────────── */
 async function smartMatch(filmTitle, festivalYear, nom = {}, categoryHint = null, festivalKey = '') {
     if (!filmTitle || filmTitle === '(film necunoscut)') return null;
+
     let mediaHint = nom._mediaHint || categoryHint || 'unknown';
     if (mediaHint === 'unknown' && isMovieOnlyFestival(festivalKey)) mediaHint = 'movie';
     const preferTV = mediaHint === 'tv';
     const preferMovie = mediaHint === 'movie';
 
     const enrichedId = nom.tmdb_id || nom.tmdbId;
-    if (enrichedId && !preferTV) {
-        if (nom.poster_path !== undefined || nom.tmdb_title || nom.release_date ||
-            nom.vote_average !== undefined || nom.popularity !== undefined) {
-            return {
-                id: enrichedId, title: nom.tmdb_title || nom.film || filmTitle,
-                release_date: nom.release_date || null,
-                poster_path: nom.poster_path || null, backdrop_path: nom.backdrop_path || null,
-                vote_average: nom.vote_average || 0, vote_count: nom.vote_count || 0,
-                popularity: nom.popularity || 0, media_type: nom.media_type || 'movie', _enriched: true,
-            };
-        }
-        const m = await cachedFetch(`${TMDB_BASE}/movie/${enrichedId}?api_key=${TMDB_KEY}&language=ro-RO`, tmdbCache);
-        if (m) return { ...m, media_type: 'movie' };
+    if (enrichedId) {
+        const emType = nom.media_type || (preferTV ? 'tv' : 'movie');
+        return {
+            id: enrichedId,
+            title: nom.tmdb_title || nom.film || filmTitle,
+            original_title: nom.original_title || null,
+            release_date: nom.release_date || null,
+            poster_path: nom.poster_path || null,
+            backdrop_path: nom.backdrop_path || null,
+            vote_average: nom.vote_average || 0,
+            vote_count: nom.vote_count || 0,
+            popularity: nom.popularity || 0,
+            media_type: emType,
+            overview: nom.overview_ro || '',
+            _enriched: true,
+        };
     }
 
     const titleNorm = normStr(filmTitle);
@@ -354,7 +391,7 @@ function deduplicateFilms(nominations) {
         if (!entry) { entry = { ...nom, _tvCount: 0, _movieCount: 0 }; map.set(key, entry); }
         else {
             if (nom.castigator) entry.castigator = true;
-            for (const f of ['tmdb_id','tmdb_title','poster_path','backdrop_path','vote_average','vote_count','release_date','popularity','persoana']) {
+            for (const f of ['tmdb_id','media_type','tmdb_title','poster_path','backdrop_path','vote_average','vote_count','release_date','popularity','persoana','overview_ro','trailer_key','person_id','person_profile_path']) {
                 if (entry[f] === undefined && nom[f] !== undefined) entry[f] = nom[f];
             }
         }
@@ -608,6 +645,11 @@ function renderFilmCard(rowId, nom, tmdbMovie, size, showPerson, showWinner) {
     const rating = tmdbMovie?.vote_average ? tmdbMovie.vote_average.toFixed(1) : null;
     const movieId = tmdbMovie?.id || null;
     const mediaType = tmdbMovie?.media_type || (nom._mediaHint === 'tv' ? 'tv' : 'movie');
+    const personHtml = (showPerson && nom.persoana)
+        ? (nom.person_id
+            ? `<div class="card-person" style="cursor:pointer" onclick="event.stopPropagation(); openActor(${nom.person_id})">${esc(nom.persoana)}</div>`
+            : `<div class="card-person">${esc(nom.persoana)}</div>`)
+        : '';
     card.innerHTML = `
         <div class="card-poster">
             ${posterUrl ? `<img src="${posterUrl}" alt="${esc(nom.film)}" loading="lazy">` : `<div class="card-no-poster"><i class="fas fa-film"></i><span>${esc(nom.film)}</span></div>`}
@@ -621,7 +663,7 @@ function renderFilmCard(rowId, nom, tmdbMovie, size, showPerson, showWinner) {
         </div>
         <div class="card-info">
             <div class="card-title">${esc(nom.film)}</div>
-            ${showPerson && nom.persoana ? `<div class="card-person">${esc(nom.persoana)}</div>` : ''}
+            ${personHtml}
             <div class="card-meta">
                 <span>${yr}</span>
                 ${rating ? `<span class="card-rating-star">★ ${rating}</span>` : ''}
@@ -637,7 +679,29 @@ function renderFilmCard(rowId, nom, tmdbMovie, size, showPerson, showWinner) {
     } else row.appendChild(card);
 }
 
-/* ═══════════════════ FILM / SERIAL OVERLAY ═══════════════════ */
+/* ═══════════════════ FILM / SERIAL OVERLAY (cu cache chunk) ═══ */
+function applyOmdbObject(omdb) {
+    const placeholder = document.getElementById('omdb-ratings-placeholder');
+    if (!placeholder || !omdb) return;
+    let html = '';
+    if (omdb.imdb_rating && omdb.imdb_rating !== 'N/A') {
+        const votes = omdb.imdb_votes ? parseInt(String(omdb.imdb_votes).replace(/,/g,''), 10).toLocaleString() : '';
+        html += `<div class="rating-badge imdb"><span class="rb-source">IMDb</span><span class="rb-value">${omdb.imdb_rating}</span>${votes ? `<span class="rb-sub">${votes} voturi</span>` : ''}</div>`;
+    }
+    if (omdb.rt_rating) html += `<div class="rating-badge rt"><span class="rb-source">🍅 Tomatometer</span><span class="rb-value">${omdb.rt_rating}</span></div>`;
+    if (omdb.metacritic_rating) html += `<div class="rating-badge meta"><span class="rb-source">Metacritic</span><span class="rb-value">${String(omdb.metacritic_rating).split('/')[0]}</span><span class="rb-sub">/ 100</span></div>`;
+    placeholder.outerHTML = html || '';
+    if (omdb.awards && omdb.awards !== 'N/A') {
+        const body = document.querySelector('.film-body');
+        if (body && !body.querySelector('.awards-text')) {
+            const awd = document.createElement('div');
+            awd.className = 'awards-text';
+            awd.textContent = `🏆 ${omdb.awards}`;
+            body.insertBefore(awd, body.firstChild);
+        }
+    }
+}
+
 async function renderFilmOverlay(movieId, mediaType = 'movie') {
     const isTV = mediaType === 'tv';
     const endpoint = isTV ? 'tv' : 'movie';
@@ -659,32 +723,54 @@ async function renderFilmOverlay(movieId, mediaType = 'movie') {
                 </div>
             </div>
         </div>`;
-    const append = 'videos,credits,images,similar,external_ids';
-    const [movieRo, movieEn] = await Promise.all([
-        cachedFetch(`${TMDB_BASE}/${endpoint}/${movieId}?api_key=${TMDB_KEY}&language=ro-RO&append_to_response=${append}`, tmdbCache),
-        cachedFetch(`${TMDB_BASE}/${endpoint}/${movieId}?api_key=${TMDB_KEY}&language=en-US&append_to_response=${append}`, tmdbCache)
-    ]);
-    const movie = movieRo || movieEn;
+
+    // 1) Încercăm cache-ul local enrich-uit
+    await ensureMediaChunk(movieId);
+    let movie = window.tmdbMediaCache?.[`${mediaType}_${movieId}`] || null;
+    let movieRo = null, movieEn = null;
+
+    if (movie) {
+        movieRo = { ...movie, overview: movie.overview_ro || movie.overview || '' };
+        movieEn = { ...movie, overview: movie.overview_en || '' };
+    } else {
+        // 2) Fallback: TMDB live
+        const append = 'videos,credits,images,similar,external_ids';
+        const [ro, en] = await Promise.all([
+            cachedFetch(`${TMDB_BASE}/${endpoint}/${movieId}?api_key=${TMDB_KEY}&language=ro-RO&append_to_response=${append}`, tmdbCache),
+            cachedFetch(`${TMDB_BASE}/${endpoint}/${movieId}?api_key=${TMDB_KEY}&language=en-US&append_to_response=${append}`, tmdbCache)
+        ]);
+        movieRo = ro; movieEn = en;
+        movie = ro || en;
+    }
+
     if (!movie) {
         content.innerHTML = `<div style="padding:80px 40px;text-align:center;color:var(--text-muted)"><i class="fas fa-exclamation-circle" style="color:var(--accent);font-size:2.5rem;display:block;margin-bottom:16px"></i>Nu s-au putut încărca datele.<br><br><button class="btn-home-overlay" onclick="closeFilmOverlay()">← Înapoi</button></div>`;
         return;
     }
+
     const displayTitle = movie.title || movie.name || '';
     const originalTitle = movie.original_title || movie.original_name || '';
     const releaseDate = movie.release_date || movie.first_air_date || null;
-    const releaseYear = releaseDate ? parseInt(releaseDate.slice(0,4)) : null;
+    const releaseYear = releaseDate ? parseInt(releaseDate.slice(0, 4)) : null;
+
     const overviewRo = movieRo?.overview || '';
     const overviewEn = movieEn?.overview || '';
-    const overview = overviewRo.length >= overviewEn.length ? overviewRo : overviewEn;
-    const overviewLang = overviewRo.length >= overviewEn.length ? '' : ' (EN)';
+    const useRo = overviewRo.trim().length > 0;
+    const overview = useRo ? overviewRo : overviewEn;
+    const overviewLang = useRo ? '' : ' (EN)';
+
     const allVideos = movie.videos?.results || [];
-    const trailer = allVideos.find(v => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser')) || allVideos.find(v => v.site === 'YouTube');
+    const trailer = allVideos.find(v => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'))
+        || allVideos.find(v => v.site === 'YouTube');
+
     const cast = (movie.credits?.cast || []).slice(0, 16);
     const backdrops = (movie.images?.backdrops || []).slice(0, 8);
     const similar = (movie.similar?.results || []).filter(m => m.poster_path || m.backdrop_path).slice(0, 12);
     const imdbId = movie.external_ids?.imdb_id;
+
     const posterUrl = movie.poster_path ? `${IMG_BASE}w342${movie.poster_path}` : null;
     const backdropUrl = movie.backdrop_path ? `${IMG_BASE}w1280${movie.backdrop_path}` : null;
+
     const genres = (movie.genres || []).map(g => `<span class="film-tag">${g.name}</span>`).join('');
     const yearTag = releaseYear ? `<span class="film-tag">${releaseYear}</span>` : '';
     let runtimeTags = '';
@@ -692,7 +778,10 @@ async function renderFilmOverlay(movieId, mediaType = 'movie') {
         if (movie.number_of_seasons) runtimeTags += `<span class="film-tag">📺 ${movie.number_of_seasons} sezon${movie.number_of_seasons > 1 ? 'e' : ''}</span>`;
         if (movie.number_of_episodes) runtimeTags += `<span class="film-tag">${movie.number_of_episodes} episoade</span>`;
         if (Array.isArray(movie.episode_run_time) && movie.episode_run_time.length) runtimeTags += `<span class="film-tag">⏱ ~${movie.episode_run_time[0]}m / episod</span>`;
-    } else if (movie.runtime) runtimeTags = `<span class="film-tag">⏱ ${Math.floor(movie.runtime/60)}h ${movie.runtime%60}m</span>`;
+    } else if (movie.runtime) {
+        runtimeTags = `<span class="film-tag">⏱ ${Math.floor(movie.runtime/60)}h ${movie.runtime%60}m</span>`;
+    }
+
     const ownNoms = await getOwnNominations(displayTitle, releaseYear, mediaType);
     const ownNomsHtml = ownNoms.length ? `
         <div class="own-noms-block">
@@ -703,10 +792,12 @@ async function renderFilmOverlay(movieId, mediaType = 'movie') {
                 return `<div class="nom-row ${n.castigator ? 'nom-winner' : ''}"><span class="nom-fest">${fMeta.emoji} ${n.festival} ${n.an}</span><span class="nom-cat">${esc(n.categorie)}${n.persoana ? ` · <em>${esc(n.persoana)}</em>` : ''}</span>${n.castigator ? '<span class="nom-win-badge">🏆 CÂȘTIGAT</span>' : ''}</div>`;
             }).join('')}
         </div>` : '';
-    const shortOv = overview.length > 320 ? overview.slice(0,320) + '…' : overview;
+
+    const shortOv = overview.length > 320 ? overview.slice(0, 320) + '…' : overview;
     const overviewHtml = overview.length > 320
         ? `<p class="film-overview" id="ov-text">${esc(shortOv)}</p><button class="read-more-btn" onclick="toggleOverview()">Citește mai mult ↓</button>`
         : `<p class="film-overview">${esc(overview)}</p>`;
+
     const trailerHtml = trailer ? `
         <div class="trailer-wrap">
             <div class="section-title">${isTV ? 'Trailer Serial' : 'Trailer Oficial'}</div>
@@ -715,7 +806,9 @@ async function renderFilmOverlay(movieId, mediaType = 'movie') {
                 <div class="trailer-label"><p>${esc(trailer.name) || 'Trailer'}</p><span>Deschide pe YouTube →</span></div>
             </div>
         </div>` : '';
+
     const similarMediaType = isTV ? 'tv' : 'movie';
+
     content.innerHTML = `
         <div style="position:relative">
             <div class="overlay-close-bar">
@@ -742,16 +835,31 @@ async function renderFilmOverlay(movieId, mediaType = 'movie') {
                 ${trailerHtml}
                 ${backdrops.length ? `<div><div class="section-title">Imagini</div><div class="gallery-scroll">${backdrops.map(b => `<img class="gallery-img" src="${IMG_BASE}w500${b.file_path}" loading="lazy" onclick="window.open('${IMG_BASE}original${b.file_path}','_blank')" alt="">`).join('')}</div></div>` : ''}
                 ${cast.length ? `<div><div class="section-title">Distribuție</div><div class="cast-scroll">${cast.map(a => `<div class="actor-card" onclick="openActor(${a.id})">${a.profile_path ? `<img src="${IMG_BASE}w185${a.profile_path}" alt="${esc(a.name)}" loading="lazy">` : `<div class="actor-no-photo"><i class="fas fa-user"></i></div>`}<div class="actor-name">${esc(a.name)}</div><div class="actor-char">${esc(a.character||'')}</div></div>`).join('')}</div></div>` : ''}
-                ${similar.length ? `<div><div class="section-title">${isTV ? 'Seriale Similare' : 'Filme Similare'}</div><div class="similar-scroll">${similar.map(m => `<div class="similar-card" onclick="navigateTo({view:'film',movieId:${m.id},mediaType:'${similarMediaType}',actorId:null})"><img src="${IMG_BASE}w185${m.poster_path || m.backdrop_path}" alt="${esc(m.title || m.name || '')}" loading="lazy"><p>${esc(m.title || m.name || '')}</p></div>`).join('')}</div></div>` : ''}
+                ${similar.length ? `<div><div class="section-title">${isTV ? 'Seriale Similare' : 'Filme Similare'}</div><div class="similar-scroll">${similar.map(m => `<div class="similar-card" onclick="navigateTo({view:'film',movieId:${m.id},mediaType:'${m.media_type || similarMediaType}',actorId:null})"><img src="${IMG_BASE}w185${m.poster_path || m.backdrop_path}" alt="${esc(m.title || m.name || '')}" loading="lazy"><p>${esc(m.title || m.name || '')}</p></div>`).join('')}</div></div>` : ''}
                 <div style="height:50px"></div>
             </div>
         </div>`;
+
     window._fullOverview = overview;
-    if (imdbId) loadOmdbData(imdbId);
-    loadFanartLogo(movieId, mediaType);
+
+    // OMDb / Fanart din cache sau live
+    if (movie.omdb) {
+        applyOmdbObject(movie.omdb);
+    } else if (imdbId) {
+        loadOmdbData(imdbId);
+    }
+
+    if (movie.fanart_logo) {
+        const area = document.getElementById('film-logo-area');
+        if (area) area.innerHTML = `<img class="film-logo-fanart" src="${movie.fanart_logo}" alt="">`;
+    } else {
+        loadFanartLogo(movieId, mediaType);
+    }
+
     if (backdropUrl) applyVibrantBackground(backdropUrl);
     else if (posterUrl) applyVibrantBackground(posterUrl);
 }
+
 function toggleOverview() {
     const el = document.getElementById('ov-text');
     const btn = el?.nextElementSibling;
@@ -759,28 +867,21 @@ function toggleOverview() {
     if (el.dataset.expanded) { el.textContent = (window._fullOverview||'').slice(0,320) + '…'; btn.textContent = 'Citește mai mult ↓'; delete el.dataset.expanded; }
     else { el.textContent = window._fullOverview||''; btn.textContent = 'Restrânge ↑'; el.dataset.expanded = '1'; }
 }
+
 async function loadOmdbData(imdbId) {
     const data = await cachedFetch(`https://www.omdbapi.com/?i=${imdbId}&apikey=${OMDB_KEY}`, omdbCache);
     if (!data || data.Response === 'False') return;
-    const placeholder = document.getElementById('omdb-ratings-placeholder');
-    if (!placeholder) return;
-    let html = '';
-    if (data.imdbRating && data.imdbRating !== 'N/A') html += `<div class="rating-badge imdb"><span class="rb-source">IMDb</span><span class="rb-value">${data.imdbRating}</span><span class="rb-sub">${parseInt((data.imdbVotes||'0').replace(/,/g,''),10).toLocaleString()} voturi</span></div>`;
-    const rt = data.Ratings?.find(r => r.Source === 'Rotten Tomatoes');
-    if (rt) html += `<div class="rating-badge rt"><span class="rb-source">🍅 Tomatometer</span><span class="rb-value">${rt.Value}</span></div>`;
-    const meta = data.Ratings?.find(r => r.Source === 'Metacritic');
-    if (meta) html += `<div class="rating-badge meta"><span class="rb-source">Metacritic</span><span class="rb-value">${meta.Value.split('/')[0]}</span><span class="rb-sub">/ 100</span></div>`;
-    placeholder.outerHTML = html || '';
-    if (data.Awards && data.Awards !== 'N/A') {
-        const body = document.querySelector('.film-body');
-        if (body && !body.querySelector('.awards-text')) {
-            const awd = document.createElement('div');
-            awd.className = 'awards-text';
-            awd.textContent = `🏆 ${data.Awards}`;
-            body.insertBefore(awd, body.firstChild);
-        }
-    }
+    const ratings = {};
+    (data.Ratings || []).forEach(r => { ratings[r.Source] = r.Value; });
+    applyOmdbObject({
+        imdb_rating: data.imdbRating,
+        imdb_votes: data.imdbVotes,
+        rt_rating: ratings['Rotten Tomatoes'],
+        metacritic_rating: ratings['Metacritic'] || data.Metascore,
+        awards: data.Awards,
+    });
 }
+
 async function loadFanartLogo(tmdbId, mediaType = 'movie') {
     if (!FANART_KEY) return;
     const isTV = mediaType === 'tv';
@@ -793,6 +894,7 @@ async function loadFanartLogo(tmdbId, mediaType = 'movie') {
     const area = document.getElementById('film-logo-area');
     if (area) area.innerHTML = `<img class="film-logo-fanart" src="${enLogo.url}" alt="">`;
 }
+
 async function applyVibrantBackground(imageUrl) {
     if (typeof Vibrant === 'undefined') return;
     try {
@@ -805,31 +907,60 @@ async function applyVibrantBackground(imageUrl) {
 }
 function openActor(actorId) { navigateTo({ view:'actor', actorId }); }
 
-/* ═══════════════════ ACTOR OVERLAY ═══════════════════ */
+/* ═══════════════════ ACTOR OVERLAY (cu cache chunk) ═══════════ */
 async function renderActorOverlay(actorId) {
     const overlay = document.getElementById('actor-overlay');
     const content = document.getElementById('actor-overlay-content');
     overlay.scrollTop = 0;
     content.innerHTML = `<div style="position:relative;padding-top:70px;padding-left:28px"><div class="overlay-close-bar"><button class="btn-home-overlay" onclick="goHome()"><i class="fas fa-home"></i> HOME</button><button class="btn-close-overlay" onclick="closeActorOverlay()">✕</button></div><div class="loading-inline" style="padding:60px 0"><i class="fas fa-circle-notch fa-spin" style="color:var(--accent)"></i>Se încarcă datele actorului...</div></div>`;
-    const [personRo, personEn] = await Promise.all([
-        cachedFetch(`${TMDB_BASE}/person/${actorId}?api_key=${TMDB_KEY}&language=ro-RO&append_to_response=movie_credits,tv_credits,images`, tmdbCache),
-        cachedFetch(`${TMDB_BASE}/person/${actorId}?api_key=${TMDB_KEY}&language=en-US&append_to_response=movie_credits,tv_credits,images`, tmdbCache)
-    ]);
-    const person = personRo || personEn;
-    if (!person) { content.innerHTML = `<div style="padding:80px 40px;text-align:center;color:var(--text-muted)">Nu s-au putut încărca datele actorului.<br><br><button class="btn-home-overlay" onclick="closeActorOverlay()">← Înapoi</button></div>`; return; }
+
+    await ensurePeopleChunk(actorId);
+    let person = window.tmdbPeopleCache?.[String(actorId)] || null;
+    let personRo = null, personEn = null;
+
+    if (person) {
+        personRo = { ...person, biography: person.biography || '' };
+        personEn = { ...person, biography: '' };
+    } else {
+        const [ro, en] = await Promise.all([
+            cachedFetch(`${TMDB_BASE}/person/${actorId}?api_key=${TMDB_KEY}&language=ro-RO&append_to_response=movie_credits,tv_credits,images`, tmdbCache),
+            cachedFetch(`${TMDB_BASE}/person/${actorId}?api_key=${TMDB_KEY}&language=en-US&append_to_response=movie_credits,tv_credits,images`, tmdbCache)
+        ]);
+        personRo = ro; personEn = en;
+        person = ro || en;
+    }
+
+    if (!person) {
+        content.innerHTML = `<div style="padding:80px 40px;text-align:center;color:var(--text-muted)">Nu s-au putut încărca datele actorului.<br><br><button class="btn-home-overlay" onclick="closeActorOverlay()">← Înapoi</button></div>`;
+        return;
+    }
+
     const bioRo = personRo?.biography || '';
     const bioEn = personEn?.biography || '';
-    const bio = bioRo.length >= bioEn.length ? bioRo : bioEn;
-    const bioLang = bioRo.length >= bioEn.length ? '' : ' (EN)';
-    const shortBio = bio.length > 500 ? bio.slice(0,500) + '…' : bio;
+    const useRoBio = bioRo.trim().length > 0;
+    const bio = useRoBio ? bioRo : bioEn;
+    const bioLang = useRoBio ? '' : ' (EN)';
+    const shortBio = bio.length > 500 ? bio.slice(0, 500) + '…' : bio;
+
     const photos = (person.images?.profiles || []).slice(0, 8);
     const photoUrl = person.profile_path ? `${IMG_BASE}w342${person.profile_path}` : null;
+
+    const rawMovies = Array.isArray(person.movie_credits) ? person.movie_credits : (person.movie_credits?.cast || []);
+    const rawTv = Array.isArray(person.tv_credits) ? person.tv_credits : (person.tv_credits?.cast || []);
+
     const seen = new Set();
-    const movies = (person.movie_credits?.cast || []).filter(m => { if (seen.has(m.id)) return false; seen.add(m.id); return m.poster_path; }).sort((a,b)=>(b.popularity||0)-(a.popularity||0)).slice(0,30);
+    const movies = rawMovies
+        .filter(m => { if (!m.id || seen.has(m.id)) return false; seen.add(m.id); return m.poster_path; })
+        .sort((a,b)=>(b.popularity||0)-(a.popularity||0)).slice(0,30);
+
     const seenTv = new Set();
-    const tvShows = (person.tv_credits?.cast || []).filter(t => { if (seenTv.has(t.id)) return false; seenTv.add(t.id); return t.poster_path; }).sort((a,b)=>(b.popularity||0)-(a.popularity||0)).slice(0,20);
+    const tvShows = rawTv
+        .filter(t => { if (!t.id || seenTv.has(t.id)) return false; seenTv.add(t.id); return t.poster_path; })
+        .sort((a,b)=>(b.popularity||0)-(a.popularity||0)).slice(0,20);
+
     const bday = person.birthday ? new Date(person.birthday).toLocaleDateString('ro-RO',{day:'numeric',month:'long',year:'numeric'}) : null;
     const deathday = person.deathday ? new Date(person.deathday).toLocaleDateString('ro-RO',{day:'numeric',month:'long',year:'numeric'}) : null;
+
     content.innerHTML = `
         <div style="position:relative">
             <div class="overlay-close-bar">
@@ -852,11 +983,12 @@ async function renderActorOverlay(actorId) {
             </div>
             ${photos.length > 1 ? `<div class="filmography-section"><div class="section-title">Galerie Foto</div><div class="gallery-scroll">${photos.map(p => `<img class="gallery-img" src="${IMG_BASE}w342${p.file_path}" loading="lazy" onclick="window.open('${IMG_BASE}original${p.file_path}','_blank')" alt="">`).join('')}</div></div>` : ''}
             ${movies.length ? `<div class="filmography-section"><div class="section-title">Filmografie — Filme</div><div class="filmography-scroll">${movies.map(m => `<div class="filmo-card" onclick="openFilmFromActor(${m.id}, 'movie')"><img src="${IMG_BASE}w185${m.poster_path}" alt="${esc(m.title||'')}" loading="lazy"><p>${esc(m.title||'')}</p><span>${m.release_date ? m.release_date.slice(0,4) : ''}</span></div>`).join('')}</div></div>` : ''}
-            ${tvShows.length ? `<div class="filmography-section"><div class="section-title">Filmografie — Seriale</div><div class="filmography-scroll">${tvShows.map(t => `<div class="filmo-card" onclick="openFilmFromActor(${t.id}, 'tv')"><img src="${IMG_BASE}w185${t.poster_path}" alt="${esc(t.name||'')}" loading="lazy"><p>${esc(t.name||'')}</p><span>${t.first_air_date ? t.first_air_date.slice(0,4) : ''}</span></div>`).join('')}</div></div>` : ''}
+            ${tvShows.length ? `<div class="filmography-section"><div class="section-title">Filmografie — Seriale</div><div class="filmography-scroll">${tvShows.map(t => `<div class="filmo-card" onclick="openFilmFromActor(${t.id}, 'tv')"><img src="${IMG_BASE}w185${t.poster_path}" alt="${esc(t.name || t.title || '')}" loading="lazy"><p>${esc(t.name || t.title || '')}</p><span>${(t.first_air_date || t.release_date || '').slice(0,4)}</span></div>`).join('')}</div></div>` : ''}
             <div style="height:60px"></div>
         </div>`;
     window._fullActorBio = bio;
 }
+
 function toggleActorBio() {
     const el = document.getElementById('actor-bio-text');
     const btn = el?.nextElementSibling;
